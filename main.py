@@ -110,14 +110,18 @@ def validate_options(req: ExtractRequest) -> None:
 
 def map_ytdlp_error(stderr: str) -> str:
     s = stderr.lower()
+    # فحص الروبوت أولا: رسالة يوتيوب "Sign in to confirm you're not a bot"
+    # تحتوي "sign in" لكنها حظر IP للسيرفر، لا فيديو خاص.
+    if any(k in s for k in ("not a bot", "sign in to confirm", "confirm you’re not a bot", "confirm you're not a bot")):
+        return "المنصة حظرت IP تاع السيرفر وطلبت تأكيد «ماشي روبوت». الرابط سليم، المشكلة من الاستضافة. جرّب منصة أخرى أو عاود بعد شوية."
+    if any(k in s for k in ("copyright", "blocked in your country", "geo", "not available in your country")):
+        return "الفيديو محظور في بلد السيرفر بسبب الحقوق أو المنطقة."
     if any(k in s for k in ("sign in", "login required", "log in", "cookies", "private video", "this video is private", "age-restricted", "confirm your age")):
         return "هذا الفيديو خاص أو يحتاج تسجيل دخول، والموقع يخدم الروابط العمومية فقط."
-    if any(k in s for k in ("not a bot", "bot", "403", "forbidden", "blocked", "too many requests", "429", "rate-limit", "rate limit")):
+    if any(k in s for k in ("403", "forbidden", "blocked", "too many requests", "429", "rate-limit", "rate limit")):
         return "المنصة حظرت طلب السيرفر مؤقتا. جرّب بعد شوية، وإذا تكرر الحظر فالمشكلة من IP الاستضافة لا من الرابط."
     if any(k in s for k in ("unavailable", "removed", "deleted", "does not exist", "not found", "404")):
         return "الفيديو غير متاح: ممكن تحذف أو الرابط غلط."
-    if any(k in s for k in ("copyright", "blocked in your country", "geo", "not available in your country")):
-        return "الفيديو محظور في بلد السيرفر بسبب الحقوق أو المنطقة."
     if "unsupported url" in s:
         return "هذا الرابط لا يحتوي فيديو قابلا للاستخراج."
     return "تعذّر جلب الفيديو من هذا الرابط. تأكد أنه عمومي وجرّب مرة أخرى."
