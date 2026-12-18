@@ -1,0 +1,12 @@
+# Blueprint لنشر «فاصل الصوت» على Render كخدمة Docker مجانية.
+# ملحوظة: الخطة المجانية تنام بعد الخمول، فأول طلب بعد النوم يأخذ وقتا.
+services:
+  - type: web
+    name: audio-extractor
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: RATE_LIMIT_PER_HOUR
+        value: "20"
