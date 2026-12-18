@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فاصل الصوت — استخرج الصوت من رابط فيديو</title>
+<meta name="description" content="الصق رابط فيديو عمومي من يوتيوب أو تيك توك أو إنستغرام أو فيسبوك أو X، واستخرج صوته MP3 أو WAV أو M4A.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141210'/%3E%3Cg fill='%23f2a33c'%3E%3Crect x='6' y='12' width='3' height='8' rx='1.5'/%3E%3Crect x='12' y='7' width='3' height='18' rx='1.5'/%3E%3Crect x='18' y='10' width='3' height='12' rx='1.5'/%3E%3Crect x='24' y='14' width='3' height='5' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="brand-name">فاصل الصوت</span>
+  </div>
+  <span class="topbar-note" dir="ltr">AUDIO&nbsp;EXTRACTOR</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="kicker">رابط واحد… والصوت يولي عندك</p>
+    <h1>افصل الصوت<br>على <span class="accent-word">الفيديو</span></h1>
+    <p class="lede">الصق رابط فيديو عمومي، اختر الصيغة، وحمّل الصوت وحده. بلا حسابات، والملف يتمسح من السيرفر بعد التحميل.</p>
+    <div class="wave" aria-hidden="true" id="wave"></div>
+    <ul class="platforms" aria-label="المنصات المدعومة">
+      <li>YouTube</li><li>TikTok</li><li>Instagram</li><li>Facebook</li><li>X</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="panel-title">
+    <h2 id="panel-title" class="panel-title"><span dir="ltr">01</span> رابط الفيديو</h2>
+
+    <form id="extract-form" novalidate>
+      <label class="field-label" for="url">رابط الفيديو العمومي</label>
+      <div class="url-row">
+        <input id="url" name="url" type="url" inputmode="url" dir="ltr" autocomplete="off"
+               placeholder="https://www.tiktok.com/@…/video/…" required>
+        <button type="button" id="paste-btn" class="ghost-btn">الصق</button>
+      </div>
+
+      <div class="options-grid">
+        <fieldset>
+          <legend>الصيغة</legend>
+          <div class="segmented" role="radiogroup" aria-label="الصيغة">
+            <label><input type="radio" name="format" value="mp3" checked><span>MP3</span></label>
+            <label><input type="radio" name="format" value="m4a"><span>M4A</span></label>
+            <label><input type="radio" name="format" value="wav"><span>WAV</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="quality-field">
+          <legend>الجودة</legend>
+          <div class="segmented" role="radiogroup" aria-label="الجودة">
+            <label><input type="radio" name="quality" value="128"><span dir="ltr">128k</span></label>
+            <label><input type="radio" name="quality" value="192" checked><span dir="ltr">192k</span></label>
+            <label><input type="radio" name="quality" value="320"><span dir="ltr">320k</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <details class="trim">
+        <summary>قص مقطع معيّن <span class="trim-hint">(اختياري)</span></summary>
+        <div class="trim-grid">
+          <div>
+            <label class="field-label" for="start">من الثانية</label>
+            <input id="start" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+          </div>
+          <div>
+            <label class="field-label" for="end">إلى الثانية</label>
+            <input id="end" type="number" min="0" step="1" inputmode="numeric" placeholder="النهاية">
+          </div>
+        </div>
+        <p class="trim-note">مثال: من 10 إلى 40 يعطيك 30 ثانية من وسط الفيديو.</p>
+      </details>
+
+      <button type="submit" id="submit-btn" class="submit-btn">
+        <span class="submit-label">استخرج الصوت</span>
+        <span class="submit-arrow" aria-hidden="true">←</span>
+      </button>
+
+      <div id="progress" class="progress" hidden>
+        <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+        <p id="progress-text" class="progress-text" role="status">نفحص الرابط…</p>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section id="result" class="result" hidden aria-labelledby="result-title">
+    <h2 id="result-title" class="panel-title"><span dir="ltr">02</span> الصوت جاهز</h2>
+    <div class="result-card">
+      <img id="result-thumb" class="result-thumb" alt="" hidden>
+      <div class="result-meta">
+        <p id="result-name" class="result-name"></p>
+        <p id="result-sub" class="result-sub"></p>
+      </div>
+    </div>
+    <audio id="result-audio" controls preload="metadata"></audio>
+    <a id="result-download" class="download-btn" href="#" download>حمّل الملف</a>
+    <p class="result-note">المعاينة أولا، والتحميل يمسح النسخة من السيرفر. الرابط يموت بعد 30 دقيقة على الأكثر.</p>
+  </section>
+
+  <section class="notes">
+    <h2 class="panel-title"><span dir="ltr">03</span> قبل ما تبدا</h2>
+    <ul>
+      <li>الروابط العمومية فقط: الفيديو الخاص أو اللي يحتاج تسجيل دخول ما يخدمش.</li>
+      <li>الحد الأقصى لمدة الفيديو 30 دقيقة.</li>
+      <li>بعض المنصات تحظر IP السيرفرات مرات، خاصة YouTube وInstagram. إذا صرات، جرّب بعد شوية.</li>
+      <li>استعمل الصوت المستخرج في حدود حقك: فيديوهاتك أو ما عندك إذن باستعماله.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <span>فاصل الصوت</span>
+  <span dir="ltr">yt-dlp + ffmpeg</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
